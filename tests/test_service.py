@@ -160,31 +160,37 @@ def test_solo_day_changes_nothing(service):
 
 def test_absent_players_decay_towards_1200_and_pay_the_active(service):
     cal = service.calendar
-    # #58: alice beats bob, so alice > 1200 > bob. #59: only bob and carol play.
+    # #58: alice beats bob, so alice > 1200 > bob.
     submit(service, 1, "alice", share(58, 340))
     submit(service, 2, "bob", share(58, 120))
     service.finalize_due(cal.end(58) + timedelta(minutes=10))
     alice_before = service.storage.get_player(GUILD, 1).rating
-    now59 = cal.start(59) + timedelta(hours=1)
-    submit(service, 2, "bob", share(59, 100), now=now59)
-    submit(service, 3, "carol", share(59, 200), now=now59)
-    assert service.storage.absentees(GUILD, 59, [2, 3]) == {1: (alice_before, 1)}
-    day = service.finalize_due(cal.end(59) + timedelta(minutes=10))[0]
+
+    # #59 and #60 are inside the two-day grace: streaks grow but nobody decays.
+    for n in (59, 60):
+        now = cal.start(n) + timedelta(hours=1)
+        submit(service, 3, "carol", share(n, 100), now=now)
+        submit(service, 4, "dave", share(n, 200), now=now)
+        service.finalize_due(cal.end(n) + timedelta(minutes=10))
+        assert service.storage.get_player(GUILD, 1).rating == alice_before
+
+    # #61 is the third consecutive miss: 4% of alice's excess decays and pays the field.
+    now61 = cal.start(61) + timedelta(hours=1)
+    submit(service, 3, "carol", share(61, 100), now=now61)
+    submit(service, 4, "dave", share(61, 200), now=now61)
+    absent = service.storage.absentees(GUILD, 61, [3, 4])
+    assert absent[1][1] == 3 and absent[2][1] == 3
+    pre = {u: service.storage.get_player(GUILD, u).rating for u in (3, 4)}
+    day = service.finalize_due(cal.end(61) + timedelta(minutes=10))[0]
     lost = 0.04 * (alice_before - 1200)
-    assert day.decay == {1: pytest.approx(-lost)}
+    assert day.decay[1] == pytest.approx(-lost)
     assert service.storage.get_player(GUILD, 1).rating == pytest.approx(alice_before - lost)
-    contest = compute_round({2: 1200 + LOSE, 3: 1200.0}, {2: 2, 3: 1})
+    # Bob is below 1200 on the same streak: no upward drift.
+    assert day.decay[2] == 0.0
+    contest = compute_round({3: pre[3], 4: pre[4]}, {3: 2, 4: 1})
     deltas = {e.user_id: e.delta for e in day.entries}
-    assert deltas[2] == pytest.approx(contest[2] + lost / 2)
     assert deltas[3] == pytest.approx(contest[3] + lost / 2)
-    # Bob sat out #60 while below 1200: no upward drift, streak counted from his last game.
-    now60 = cal.start(60) + timedelta(hours=1)
-    submit(service, 3, "carol", share(60, 100), now=now60)
-    submit(service, 4, "dave", share(60, 200), now=now60)
-    absent = service.storage.absentees(GUILD, 60, [3, 4])
-    assert absent[1][1] == 2 and absent[2][1] == 1
-    day60 = service.finalize_due(cal.end(60) + timedelta(minutes=10))[0]
-    assert day60.decay[2] == 0.0 and day60.decay[1] < 0
+    assert deltas[4] == pytest.approx(contest[4] + lost / 2)
 
 
 def test_migrate_ratings_replays_once(service):

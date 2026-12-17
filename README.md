@@ -48,9 +48,10 @@ SQLite on disk, ~60 MB RAM, no other services.
   the Codeforces ladder (Newbie < 1000, Pupil, Specialist, Expert 1200+,
   Candidate Master 1300+, Master 1400+, …, Legendary Grandmaster 2000+). A
   day with a single submitter changes nothing.
-- **Inactivity decay**: a rated diver who sits out a day drifts back towards
-  1200 (`RATING_DECAY_BASE` of the excess per missed day, growing with the
-  streak up to `RATING_DECAY_MAX`; nobody below 1200 drifts *up*). The points
+- **Inactivity decay**: a rated diver who sits out more than
+  `RATING_DECAY_GRACE` consecutive days drifts back towards 1200
+  (`RATING_DECAY_BASE` of the excess per missed day after that, growing with
+  the streak up to `RATING_DECAY_MAX`; nobody below 1200 drifts *up*). The points
   lost are shared out among that day's submitters.
 - **Weekly recap**: after Sunday's puzzle closes, a Monday–Sunday recap (each
   day's winner, weekly standings, highest score, most improved, biggest rating
@@ -197,7 +198,7 @@ All settings live in `.env` (see `.env.example`):
 | `RATING_DAMPING` | `0.25` | Fraction of the raw contest delta applied each day |
 | `RATING_DECAY_BASE` | `0.04` | Share of a resting diver's excess over 1200 lost on the first missed day |
 | `RATING_DECAY_MAX` | `0.08` | Cap on the per-day decay share as a streak grows |
-| `RATING_DECAY_GRACE` | `0` | Missed days before decay starts |
+| `RATING_DECAY_GRACE` | `2` | Consecutive missed days before decay starts |
 | `ADMIN_USER_IDS` | `750888871696269402` | Comma-separated user IDs allowed to run admin commands |
 | `KRILLION_TIMEZONE` | `America/New_York` | Timezone the game resets in |
 | `KRILLION_EPOCH_DATE` | `2026-07-16` | Date of Krillion #1 |

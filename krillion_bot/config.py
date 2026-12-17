@@ -70,7 +70,7 @@ class Config:
             rating_damping=float(os.environ.get("RATING_DAMPING", "0.25")),
             decay_base=float(os.environ.get("RATING_DECAY_BASE", "0.04")),
             decay_max=float(os.environ.get("RATING_DECAY_MAX", "0.08")),
-            decay_grace=int(os.environ.get("RATING_DECAY_GRACE", "0")),
+            decay_grace=int(os.environ.get("RATING_DECAY_GRACE", "2")),
             puzzle_tz=ZoneInfo(os.environ.get("KRILLION_TIMEZONE", "America/New_York")),
             epoch_date=date.fromisoformat(os.environ.get("KRILLION_EPOCH_DATE", "2026-07-16")),
             log_level=os.environ.get("LOG_LEVEL", "INFO").upper(),
