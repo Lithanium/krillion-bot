@@ -74,16 +74,18 @@ def test_close_day_solo_is_a_no_op():
 
 
 def test_close_day_decay_moves_absentees_towards_start_and_pays_active():
-    out = close_day({1: 300, 2: 200}, {1: 1200.0, 2: 1200.0}, {9: (1400.0, 1), 8: (1100.0, 5)})
-    # 4% of the 200 points above 1200 on the first missed day; nobody drifts upward.
+    out = close_day({1: 300, 2: 200}, {1: 1200.0, 2: 1200.0}, {9: (1400.0, 3), 8: (1100.0, 5)})
+    # First day past the grace streak: 4% of the 200 points above 1200; nobody drifts upward.
     assert out.decay == {9: pytest.approx(-8.0), 8: 0.0}
     contest = compute_round({1: 1200.0, 2: 1200.0}, {1: 1, 2: 2})
     assert out.deltas[1] == pytest.approx(contest[1] + 4.0)
     assert out.deltas[2] == pytest.approx(contest[2] + 4.0)
 
 
-def test_close_day_decay_rate_grows_with_streak_up_to_cap():
-    first = close_day({1: 1, 2: 0}, {1: 1200.0, 2: 1200.0}, {9: (1400.0, 1)}).decay[9]
-    second = close_day({1: 1, 2: 0}, {1: 1200.0, 2: 1200.0}, {9: (1400.0, 2)}).decay[9]
-    third = close_day({1: 1, 2: 0}, {1: 1200.0, 2: 1200.0}, {9: (1400.0, 3)}).decay[9]
-    assert (first, second, third) == pytest.approx((-8.0, -16.0, -16.0))
+def test_close_day_decay_starts_after_the_grace_and_grows_to_cap():
+    rates = {
+        streak: close_day({1: 1, 2: 0}, {1: 1200.0, 2: 1200.0}, {9: (1400.0, streak)}).decay[9]
+        for streak in range(1, 6)
+    }
+    # Grace covers the first two misses; then 4% of the 200 excess, doubling to the 8% cap.
+    assert rates == pytest.approx({1: 0.0, 2: 0.0, 3: -8.0, 4: -16.0, 5: -16.0})

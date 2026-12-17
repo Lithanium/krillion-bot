@@ -9,10 +9,10 @@ geometric-mean target rank, binary-searched needed rating and the two CF
 anti-inflation corrections — scaled by a small ``damping`` so a year of daily
 "contests" doesn't swing wildly.
 
-Absent players above the starting rating decay toward it, faster the longer the
-streak, and the points they lose are shared equally among that day's
-submitters, so the guild's total rating is conserved. Sub-default absentees
-freeze rather than drift up.
+Absent players above the starting rating decay toward it once their skip streak
+clears ``DECAY_GRACE`` missed days, faster the longer the streak, and the points
+they lose are shared equally among that day's submitters, so the guild's total
+rating is conserved. Sub-default absentees freeze rather than drift up.
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ STARTING_RATING = 1200.0
 DAMPING = 0.25
 DECAY_BASE = 0.04
 DECAY_MAX = 0.08
-DECAY_GRACE = 0
+DECAY_GRACE = 2
 
 _RATING_SCALE = 400.0
 _SEARCH_LO = 1.0
@@ -172,7 +172,7 @@ def decay_rate(
     maximum: float = DECAY_MAX,
     grace: int = DECAY_GRACE,
 ) -> float:
-    """Fraction of the gap to the starting rating closed on a skipped day."""
+    """Fraction of the gap closed on a skipped day; zero for the first ``grace`` misses."""
     return min(maximum, base * max(0, skip_streak - grace))
 
 
