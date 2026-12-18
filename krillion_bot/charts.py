@@ -165,7 +165,7 @@ BAND_COLORS = (
     "#AA0000",
     "#F88FB0",
 )
-"""tle-gf's ``color_graph`` per rank, in :data:`RANKS` order; orz's band is its own colour,
+"""tle-gf's ``color_graph`` per rank, in :data:`RANKS` order; Anki's band is its own colour,
 already light enough to sit under a line."""
 
 
