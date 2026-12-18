@@ -163,8 +163,10 @@ BAND_COLORS = (
     "#FF7777",
     "#FF3333",
     "#AA0000",
+    "#F88FB0",
 )
-"""tle-gf's ``color_graph`` per rank, in :data:`RANKS` order."""
+"""tle-gf's ``color_graph`` per rank, in :data:`RANKS` order; orz's band is its own colour,
+already light enough to sit under a line."""
 
 
 def rating_chart(

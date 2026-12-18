@@ -20,6 +20,7 @@ def test_rank_bands():
     assert rank_for_rating(1200).abbr == "E"
     assert (rank_for_rating(1300).abbr, rank_for_rating(1300).title) == ("CM", "Candidate Master")
     assert rank_for_rating(2000).abbr == "LGM"
+    assert rank_for_rating(2200).abbr == "orz" and rank_for_rating(2199).abbr == "LGM"
     assert rank_for_rating(-50).abbr == "N"
 
 
