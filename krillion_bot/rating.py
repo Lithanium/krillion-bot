@@ -53,7 +53,8 @@ RANKS = (
     Rank(1500, 1600, "International Master", "IM", (0xF5, 0x75, 0x00)),
     Rank(1600, 1800, "Grandmaster", "GM", (0xFF, 0x30, 0x30)),
     Rank(1800, 2000, "International Grandmaster", "IGM", (0xFF, 0x00, 0x00)),
-    Rank(2000, 1e9, "Legendary Grandmaster", "LGM", (0xCC, 0x00, 0x00)),
+    Rank(2000, 2200, "Legendary Grandmaster", "LGM", (0xCC, 0x00, 0x00)),
+    Rank(2200, 1e9, "Anki", "AK", (0xF8, 0x8F, 0xB0)),
 )
 
 
